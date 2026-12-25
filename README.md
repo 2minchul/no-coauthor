@@ -75,8 +75,38 @@ $LASTEXITCODE   # 2
 
 ## 참고: 원천에서 끄는 설정
 
-Claude Code 설정에는 이 줄을 아예 붙이지 않게 하는 `attribution` 항목이 있습니다. 훅은 그래도 들어오는 경우를 막는 안전망으로 같이 쓸 수 있습니다.
+Claude Code 설정(`settings.json`)에는 이 줄을 아예 붙이지 않게 하는 `attribution` 항목이 있습니다. 이 항목으로 먼저 끄고, 훅은 그래도 들어오는 경우를 막는 안전망으로 같이 쓰는 것을 권합니다.
+
+| 키 | 다루는 것 | 기본값 | 끄는 값 |
+| --- | --- | --- | --- |
+| `attribution.commit` | 커밋 메시지 끝의 `Co-Authored-By: <모델 이름> <noreply@anthropic.com>` 줄 | 붙음 | `""` |
+| `attribution.pr` | PR 본문의 `🤖 Generated with [Claude Code](https://claude.com/claude-code)` 줄 | 붙음 | `""` |
+| `attribution.sessionUrl` | 커밋의 `Claude-Session` 줄과 PR 본문의 세션 주소 | `true` | `false` |
+| `attribution` | 위 세 가지 전부 | 설정 없음 | `false` |
+
+세 가지를 한 번에 끄기 (Claude Code v2.1.281 이상):
 
 ```json
-{ "attribution": { "commit": "", "pr": "" } }
+{ "attribution": false }
 ```
+
+그보다 오래된 버전도 읽는 설정 파일이라면 하나씩 끕니다. 오래된 버전은 `false` 값을 받지 못하고 그 설정 파일 전체를 건너뜁니다.
+
+```json
+{ "attribution": { "commit": "", "pr": "", "sessionUrl": false } }
+```
+
+커밋의 `Co-Authored-By` 줄만 끄기:
+
+```json
+{ "attribution": { "commit": "" } }
+```
+
+알아 둘 점:
+
+- `commit`과 `pr`에 빈 문자열이 아닌 글을 넣으면 그 글이 기본 문구 대신 붙습니다.
+- 둘 중 하나만 설정하면 나머지는 기본 문구가 그대로 붙습니다.
+- 예전 설정인 `includeCoAuthoredBy: false`는 v2.0.62부터 `attribution`으로 대체되었고, `attribution.commit`이나 `attribution.pr`을 설정하면 무시됩니다.
+- 설정 파일 위치는 훅과 같습니다: `%USERPROFILE%\.claude\settings.json`, 프로젝트의 `.claude\settings.json`, `.claude\settings.local.json`.
+
+자세한 내용은 [Claude Code 설정 문서](https://code.claude.com/docs/en/settings-reference)의 "Git and attribution" 항목에 있습니다.
